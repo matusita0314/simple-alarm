@@ -4,28 +4,120 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Simple Alarm</title>
+  <meta name="description" content="モダンでシンプルなブラウザアラーム。曜日繰り返し・スヌーズ・通知対応。" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@200;300;400&display=swap" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="bg-orbs" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
   <main class="app">
-    <h1 class="title">Simple Alarm</h1>
+    <header class="app-header">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="13" r="8"></circle>
+          <path d="M12 9v4l2.5 2.5"></path>
+          <path d="M5 3 2 6"></path>
+          <path d="m22 6-3-3"></path>
+          <path d="M6 22 4 20"></path>
+          <path d="m20 20-2 2"></path>
+        </svg>
+        <h1 class="title">Simple Alarm</h1>
+      </div>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="テーマ切替">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </header>
 
-    <section class="clock" aria-live="polite">
-      <span id="current-time">--:--:--</span>
+    <section class="clock-card glass">
+      <div class="clock-meta">
+        <span id="current-date" class="clock-date">--</span>
+      </div>
+      <div class="clock" aria-live="polite">
+        <span id="current-time">--:--</span><span id="current-seconds" class="clock-seconds">--</span>
+      </div>
+      <div id="next-alarm" class="next-alarm">
+        <span class="next-dot" aria-hidden="true"></span>
+        <span id="next-alarm-text">アラーム未設定</span>
+      </div>
     </section>
 
-    <section class="form">
-      <input type="time" id="alarm-input" aria-label="アラーム時刻" />
-      <input type="text" id="alarm-label" placeholder="ラベル（任意）" maxlength="20" />
-      <button id="add-btn" type="button">追加</button>
+    <section class="form glass">
+      <div class="form-row">
+        <label class="field">
+          <span class="field-label">時刻</span>
+          <input type="time" id="alarm-input" aria-label="アラーム時刻" />
+        </label>
+        <label class="field field-grow">
+          <span class="field-label">ラベル</span>
+          <input type="text" id="alarm-label" placeholder="例: 朝の運動" maxlength="24" />
+        </label>
+      </div>
+
+      <div class="form-row">
+        <div class="field field-grow">
+          <span class="field-label">繰り返し</span>
+          <div class="day-picker" id="day-picker" role="group" aria-label="曜日">
+            <button type="button" class="day" data-day="0">日</button>
+            <button type="button" class="day" data-day="1">月</button>
+            <button type="button" class="day" data-day="2">火</button>
+            <button type="button" class="day" data-day="3">水</button>
+            <button type="button" class="day" data-day="4">木</button>
+            <button type="button" class="day" data-day="5">金</button>
+            <button type="button" class="day" data-day="6">土</button>
+          </div>
+        </div>
+        <button id="add-btn" class="primary-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span>追加</span>
+        </button>
+      </div>
     </section>
 
-    <ul id="alarm-list" class="alarm-list"></ul>
+    <section class="list-section">
+      <div class="list-header">
+        <h2 class="section-title">アラーム</h2>
+        <span id="alarm-count" class="count-badge">0</span>
+      </div>
+      <ul id="alarm-list" class="alarm-list"></ul>
+    </section>
 
-    <div id="ringing" class="ringing hidden" role="alertdialog" aria-modal="true">
-      <p id="ringing-text">アラーム</p>
-      <button id="stop-btn" type="button">停止</button>
+    <div id="ringing" class="ringing hidden" role="alertdialog" aria-modal="true" aria-labelledby="ringing-text">
+      <div class="ringing-card glass">
+        <div class="ringing-bell" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+            <path d="M10 21a2 2 0 0 0 4 0"></path>
+          </svg>
+        </div>
+        <p id="ringing-text" class="ringing-text">アラーム</p>
+        <p id="ringing-time" class="ringing-time">--:--</p>
+        <div class="ringing-actions">
+          <button id="snooze-btn" class="ghost-btn" type="button">5分後にスヌーズ</button>
+          <button id="stop-btn" class="primary-btn danger" type="button">停止</button>
+        </div>
+      </div>
     </div>
+
+    <footer class="app-footer">
+      <span>ブラウザ通知</span>
+      <button id="notify-btn" class="link-btn" type="button">許可する</button>
+    </footer>
   </main>
 
   <script src="script.js"></script>
